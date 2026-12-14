@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TesMa</string>
+    <string name="app_full_title">TesMa - スマートな課題管理</string>
+
+    <!-- ホーム -->
+    <!-- home_tagline は 2026-12-14 のユーザー指示で削除（「スマートな管理が、最高のスコアを作る。」） -->
+    <string name="home_view_list">一覧を見る</string>
+    <string name="home_add_assignment">課題を登録</string>
+    <string name="home_add_quiz">小テストを登録</string>
+
+    <!-- 一覧 -->
+    <string name="list_title">課題一覧</string>
+    <!-- list_subtitle は 2026-12-14 のユーザー指示で削除 -->
+    <string name="list_loading">データを読み込み中...</string>
+    <string name="list_empty_title">現在登録されているタスクはありません。</string>
+    <string name="list_empty_subtitle">ホーム画面から新しく追加してみましょう。</string>
+
+    <!-- 追加 -->
+    <string name="add_title_assignment">課題を追加</string>
+    <string name="add_title_quiz">小テストを追加</string>
+    <!-- add_subtitle_assignment / add_subtitle_quiz は 2026-12-14 のユーザー指示で削除 -->
+    <string name="add_success">登録が完了しました！続けて入力できます。</string>
+    <string name="field_deadline">期限・実施日</string>
+    <string name="field_subject">教科名</string>
+    <string name="label_content">内容</string>
+    <string name="label_scope">範囲</string>
+    <string name="field_alert_days">何日前に警告する？</string>
+    <string name="suffix_days_before">日前</string>
+    <string name="field_link">リンク (任意)</string>
+    <string name="field_memo">メモ (任意)</string>
+    <string name="loading">読込中...</string>
+    <string name="subject_placeholder">選択してください</string>
+    <string name="placeholder_content">例：問題集 P20〜25</string>
+    <string name="placeholder_scope">例：第3章〜第5章</string>
+    <string name="placeholder_link">https://example.com</string>
+    <string name="placeholder_memo">補足事項があれば入力してください</string>
+    <string name="submit">登録する</string>
+    <string name="submitting">登録中...</string>
+    <string name="save">保存</string>
+    <string name="saving">保存中...</string>
+    <string name="edit">編集</string>
+    <string name="complete">完了</string>
+    <string name="complete_quiz">対策完了</string>
+    <string name="undo_complete">完了を取り消す</string>
+    <string name="processing">処理中...</string>
+    <string name="back_home">ホームに戻る</string>
+    <string name="back">戻る</string>
+
+    <!-- 期限バッジ -->
+    <string name="badge_days_after">あと %1$d 日</string>
+    <string name="badge_today">本日！</string>
+    <string name="badge_expired">期限切れ (%1$d日超過)</string>
+    <string name="badge_completed">完了済み</string>
+    <string name="badge_quiz_completed">対策完了済み</string>
+
+    <!-- カード見出し -->
+    <string name="label_deadline">期限</string>
+    <string name="label_quiz_date">実施日</string>
+    <string name="label_memo">メモ</string>
+    <string name="open_link">関連リンクを開く</string>
+
+    <!-- ダイアログ -->
+    <string name="dialog_confirm">確認</string>
+    <string name="dialog_error">エラー</string>
+    <string name="dialog_comm_error">通信エラー</string>
+    <string name="dialog_undo_title">完了を取り消す</string>
+    <string name="dialog_undo_message">このタスクを「未完了」に戻しますか？</string>
+    <string name="dialog_delete_title">タスクの削除</string>
+    <string name="dialog_delete_message">本当にこのタスクを削除しますか？\n一度削除すると元に戻せません。</string>
+    <string name="error_past_date">過去の日付は登録できません。</string>
+    <string name="dialog_ok">OK</string>
+    <string name="dialog_cancel">キャンセル</string>
+
+    <!-- 編集モーダル -->
+    <string name="edit_title">タスクの編集</string>
+    <string name="edit_deadline_label">新しい期限・実施日</string>
+    <string name="edit_content_label">内容・範囲</string>
+
+    <!-- フッター -->
+    <string name="footer_copyright">© 2026 rankoi All rights reserved.</string>
+
+    <!-- 移植側: 通知（§7.2） -->
+    <string name="notify_channel_name">TesMa リマインド</string>
+
+    <!-- 移植側: 通知設定（§7.2） -->
+    <string name="settings_title">通知設定</string>
+    <string name="settings_message">毎日、指定した時刻にリマインド通知を送信します。</string>
+    <string name="settings_current_time">現在の通知時刻: %1$s</string>
+    <string name="settings_change_time">時刻を変更</string>
+
+    <!-- 移植側: 教科名管理（学年変更対応） -->
+    <string name="home_manage_subjects">教科を管理</string>
+    <string name="subjects_title">教科名管理</string>
+    <!-- subjects_subtitle は 2026-12-14 のユーザー指示で削除 -->
+    <string name="subjects_add">教科を追加</string>
+    <string name="subjects_empty_title">教科名が登録されていません。</string>
+    <string name="subjects_empty_subtitle">「教科を追加」から新しい教科を登録しましょう。</string>
+    <string name="subject_dialog_add_title">教科の追加</string>
+    <string name="subject_dialog_edit_title">教科の編集</string>
+    <string name="subject_name_label">教科名</string>
+    <string name="subject_name_placeholder">教科名を入力</string>
+    <string name="subject_color_label">色</string>
+    <string name="subject_color_placeholder">#FF0000</string>
+    <string name="subject_color_helper">16進カラー（例: #FF0000）。空欄は既定色 (#007bff) です。</string>
+    <string name="dialog_subject_delete_title">教科の削除</string>
+    <string name="dialog_subject_delete_message">本当にこの教科を削除しますか？\n登録済みのタスクは残りますが、教科色は既定 (#007bff) になります。</string>
+    <string name="error_subject_name">教科名を入力してください。</string>
+    <string name="error_subject_color">色の形式が正しくありません。（例: #FF0000）</string>
+    <string name="error_subject_duplicate">その教科名は既に登録されています。</string>
+    <string name="cd_delete">削除</string>
+</resources>

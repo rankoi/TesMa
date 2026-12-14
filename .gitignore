@@ -1,0 +1,41 @@
+# ============================================================
+# TesMa — 公開（GitHub）向け .gitignore
+# 方針: ソースは公開するが、ビルド成果物・機械依存・内部資料・本家は含めない。
+#        APK はリポジトリに置かず GitHub Releases でのみ配布する。
+# ============================================================
+
+# --- ビルド成果物（APK は Releases でのみ配布）---
+build/
+.gradle/
+.kotlin/
+captures/
+*.apk
+*.aab
+*.bundle
+*.ap_
+*.dex
+
+# --- ローカル設定・機械依存（リポジトリに含めない）---
+local.properties
+.gradle-test-outside
+
+# --- 署名キー ---
+*.jks
+*.keystore
+debug.keystore
+
+# --- 開発・Vendored ツールチェーン（容量大・第三者ライセンス。公開しない）---
+tools/
+
+# --- 本家（参照のみ・公開しない）---
+pre/
+
+# --- 内部文書（公開しない。必要ならこの行を外して含む）---
+AGENTS.md
+PORTING_REPORT.md
+
+# --- IDE / OS ---
+.idea/
+*.iml
+.DS_Store
+Thumbs.db

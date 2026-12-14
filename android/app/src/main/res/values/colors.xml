@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- §6.1 カラーパレット（Tailwind config より） -->
+    <color name="primary">#495F8B</color>
+    <color name="primary_dim">#3D537E</color>
+    <color name="primary_container">#B3C9FC</color>
+    <color name="on_primary_container">#2B416C</color>
+    <color name="on_primary">#F9F8FF</color>
+    <color name="secondary">#575F72</color>
+    <color name="secondary_container">#DBE2F9</color>
+    <color name="on_secondary_container">#4A5264</color>
+    <color name="tertiary">#695781</color>
+    <color name="tertiary_container">#E4CEFF</color>
+    <color name="on_tertiary">#FEF6FF</color>
+    <color name="error">#A83836</color>
+    <color name="error_container">#FA746F</color>
+    <color name="error_dim">#67040D</color>
+    <color name="on_error">#FFF7F6</color>
+    <color name="surface">#FAF9FE</color>
+    <color name="background">#FAF9FE</color>
+    <color name="on_surface">#2F323A</color>
+    <color name="on_surface_variant">#5C5F68</color>
+    <color name="surface_container">#EDEDF6</color>
+    <color name="surface_container_low">#F3F3FA</color>
+    <color name="surface_container_lowest">#FFFFFF</color>
+    <color name="surface_container_high">#E7E7F1</color>
+    <color name="surface_container_highest">#E0E2ED</color>
+    <color name="surface_variant">#E0E2ED</color>
+    <color name="outline">#787A84</color>
+    <color name="outline_variant">#AFB1BC</color>
+    <color name="inverse_surface">#0D0E12</color>
+</resources>
