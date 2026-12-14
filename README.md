@@ -3,7 +3,7 @@
 > 課題・小テストを管理する **完全オフライン** の Android アプリ。
 
 TesMa は、課題・小テストの期限を管理するアプリです。もともとは Google
-スプレッドシート + Google Apps Script + HTML で動いていたものを、**ネットワーク
+スプレッドシート + Google Apps Script + HTML で動いていたもの(非公開)を、**ネットワーク
 通信を一切行わないネイティブ Android アプリ**（Kotlin + Jetpack Compose）へ
 移植したものです。
 
