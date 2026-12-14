@@ -1,0 +1,13 @@
+## ビルド成果物
+build/
+.gradle/
+.kotlin/
+captures/
+local.properties
+
+## ローカルデバッグ署名（リポジトリに同梱しない）
+app/debug.keystore
+
+## IDE
+.idea/
+*.iml

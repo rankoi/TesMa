@@ -1,0 +1,431 @@
+{
+  "version": 1,
+  "subjects": [
+    {
+      "name": "国語",
+      "color": "#FF0000"
+    },
+    {
+      "name": "数学",
+      "color": "#008000"
+    },
+    {
+      "name": "英語",
+      "color": "#FFC0CB"
+    },
+    {
+      "name": "物理",
+      "color": "#FF8C00"
+    },
+    {
+      "name": "化学",
+      "color": "#006400"
+    },
+    {
+      "name": "生物",
+      "color": "#FFFF00"
+    },
+    {
+      "name": "地理",
+      "color": "#00BFFF"
+    },
+    {
+      "name": "歴史",
+      "color": "#FFDAB9"
+    },
+    {
+      "name": "公民",
+      "color": "#800080"
+    },
+    {
+      "name": "技術",
+      "color": "#0000FF"
+    },
+    {
+      "name": "体育",
+      "color": "#F5F5F5"
+    },
+    {
+      "name": "音楽",
+      "color": "#FF00A6"
+    },
+    {
+      "name": "その他",
+      "color": "#007bff"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "4157f214-efc0-4245-a0ec-0a0e2835f2b5",
+      "subject": "地理",
+      "type": "課題",
+      "deadline": "2026-04-07",
+      "alertDays": 3,
+      "link": "",
+      "memo": "",
+      "status": "完了",
+      "createdAt": "2026-03-28 07:20:40.386000",
+      "content": "教材 P1〜P10"
+    },
+    {
+      "id": "b8cf75ec-5635-4941-b642-d06c26994758",
+      "subject": "地理",
+      "type": "課題",
+      "deadline": "2026-04-07",
+      "alertDays": 7,
+      "link": "",
+      "memo": "",
+      "status": "完了",
+      "createdAt": "2026-03-28 07:22:27.925000",
+      "content": "演習問題 1"
+    },
+    {
+      "id": "f8348e6f-7187-4171-82d6-18491fe1d03d",
+      "subject": "化学",
+      "type": "課題",
+      "deadline": "2026-04-10",
+      "alertDays": 3,
+      "link": "",
+      "memo": "",
+      "status": "完了",
+      "createdAt": "2026-03-28 07:23:03.707000",
+      "content": "問題集 1"
+    },
+    {
+      "id": "19eb071c-fa6b-429a-b678-9c04fde4fcd1",
+      "subject": "物理",
+      "type": "課題",
+      "deadline": "2026-04-07",
+      "alertDays": 3,
+      "link": "",
+      "memo": "",
+      "status": "完了",
+      "createdAt": "2026-03-28 07:24:27.173000",
+      "content": "プリント 1枚"
+    },
+    {
+      "id": "a926b535-7ad1-413f-831b-d4d5ceb4d355",
+      "subject": "生物",
+      "type": "課題",
+      "deadline": "2026-04-16",
+      "alertDays": 2,
+      "link": "",
+      "memo": "",
+      "status": "完了",
+      "createdAt": "2026-04-08 23:33:15.607000",
+      "content": "復習 1"
+    },
+    {
+      "id": "2e168f86-55bb-471e-a75e-0aa15a8d530b",
+      "subject": "生物",
+      "type": "課題",
+      "deadline": "2026-04-23",
+      "alertDays": 2,
+      "link": "",
+      "memo": "",
+      "status": "完了",
+      "createdAt": "2026-04-08 23:33:36.400000",
+      "content": "ワーク 1"
+    },
+    {
+      "id": "f0321e88-0f12-4f97-998f-bb694db70d79",
+      "subject": "英語",
+      "type": "テスト",
+      "deadline": "2026-04-20",
+      "alertDays": 3,
+      "link": "",
+      "memo": "",
+      "status": "完了",
+      "createdAt": "2026-04-08 23:54:37.570000",
+      "content": "読み物 1"
+    },
+    {
+      "id": "69f1a3a0-e330-4bb8-a093-ee00ff446ffe",
+      "subject": "数学",
+      "type": "課題",
+      "deadline": "2026-05-07",
+      "alertDays": 7,
+      "link": "",
+      "memo": "補足メモ 1",
+      "status": "完了",
+      "createdAt": "2026-04-09 01:05:55.468000",
+      "content": "計算 1"
+    },
+    {
+      "id": "3cfa43a9-323c-400a-98d0-413125800df1",
+      "subject": "数学",
+      "type": "課題",
+      "deadline": "2026-06-18",
+      "alertDays": 7,
+      "link": "",
+      "memo": "補足メモ 2",
+      "status": "完了",
+      "createdAt": "2026-04-09 01:08:14.899000",
+      "content": "確認問題 1"
+    },
+    {
+      "id": "6ab66f99-d810-437a-ac87-091673881b81",
+      "subject": "数学",
+      "type": "課題",
+      "deadline": "2026-09-01",
+      "alertDays": 7,
+      "link": "",
+      "memo": "補足メモ 3",
+      "status": "完了",
+      "createdAt": "2026-04-09 01:09:53.168000",
+      "content": "予習 1"
+    },
+    {
+      "id": "a702ccc1-1a04-4dda-95a8-04e12bf229de",
+      "subject": "生物",
+      "type": "課題",
+      "deadline": "2026-04-30",
+      "alertDays": 2,
+      "link": "",
+      "memo": "",
+      "status": "完了",
+      "createdAt": "2026-04-10 00:52:11.646000",
+      "content": "教材 P1〜P10"
+    },
+    {
+      "id": "73e8f20c-aaf0-41d5-aedb-9418ec16e96f",
+      "subject": "化学",
+      "type": "課題",
+      "deadline": "2026-05-08",
+      "alertDays": 7,
+      "link": "",
+      "memo": "",
+      "status": "完了",
+      "createdAt": "2026-04-10 01:03:47.314000",
+      "content": "演習問題 1"
+    },
+    {
+      "id": "0eccae36-e045-4428-ab2b-4a7f74048b50",
+      "subject": "化学",
+      "type": "課題",
+      "deadline": "2026-09-03",
+      "alertDays": 7,
+      "link": "",
+      "memo": "",
+      "status": "完了",
+      "createdAt": "2026-04-10 01:04:28.272000",
+      "content": "問題集 1"
+    },
+    {
+      "id": "5785e6d8-3565-4e33-b594-9392f8580a72",
+      "subject": "音楽",
+      "type": "課題",
+      "deadline": "2026-04-15",
+      "alertDays": 3,
+      "link": "",
+      "memo": "",
+      "status": "完了",
+      "createdAt": "2026-04-14 01:02:06.205000",
+      "content": "プリント 1枚"
+    },
+    {
+      "id": "07349816-5287-4c0a-9496-05755e84e397",
+      "subject": "化学",
+      "type": "課題",
+      "deadline": "2026-05-21",
+      "alertDays": 3,
+      "link": "",
+      "memo": "",
+      "status": "完了",
+      "createdAt": "2026-04-16 20:44:31.871000",
+      "content": "復習 1"
+    },
+    {
+      "id": "c7c2d880-7478-474b-afd4-64fcf4a95ad4",
+      "subject": "物理",
+      "type": "課題",
+      "deadline": "2026-04-29",
+      "alertDays": 4,
+      "link": "",
+      "memo": "",
+      "status": "完了",
+      "createdAt": "2026-04-21 22:31:18.380000",
+      "content": "ワーク 1"
+    },
+    {
+      "id": "96b55f66-523e-468b-90bc-23a6696630d9",
+      "subject": "国語",
+      "type": "課題",
+      "deadline": "2026-08-31",
+      "alertDays": 3,
+      "link": "",
+      "memo": "",
+      "status": "完了",
+      "createdAt": "2026-07-15 15:16:12.125000",
+      "content": "読み物 1"
+    },
+    {
+      "id": "ef5045a0-41b3-459f-aafb-d7970b6978c8",
+      "subject": "国語",
+      "type": "課題",
+      "deadline": "2026-08-31",
+      "alertDays": 3,
+      "link": "",
+      "memo": "",
+      "status": "完了",
+      "createdAt": "2026-07-15 15:16:33.412000",
+      "content": "計算 1"
+    },
+    {
+      "id": "9cc34f94-c829-4257-ab27-12cdfa3c690c",
+      "subject": "国語",
+      "type": "課題",
+      "deadline": "2026-08-31",
+      "alertDays": 3,
+      "link": "",
+      "memo": "",
+      "status": "完了",
+      "createdAt": "2026-07-15 15:16:56.049000",
+      "content": "確認問題 1"
+    },
+    {
+      "id": "de6a5bd3-7dca-494e-897b-fea60d561523",
+      "subject": "国語",
+      "type": "課題",
+      "deadline": "2026-08-31",
+      "alertDays": 3,
+      "link": "",
+      "memo": "補足メモ 4",
+      "status": "完了",
+      "createdAt": "2026-07-15 15:17:28.049000",
+      "content": "予習 1"
+    },
+    {
+      "id": "f4182550-16bd-4c49-97a8-0cb8ba901091",
+      "subject": "国語",
+      "type": "課題",
+      "deadline": "2026-08-31",
+      "alertDays": 3,
+      "link": "",
+      "memo": "補足メモ 5",
+      "status": "完了",
+      "createdAt": "2026-07-15 15:18:02.841000",
+      "content": "教材 P1〜P10"
+    },
+    {
+      "id": "f8af0127-22ea-49ec-b634-499f18f63742",
+      "subject": "物理",
+      "type": "課題",
+      "deadline": "2026-08-31",
+      "alertDays": 3,
+      "link": "",
+      "memo": "",
+      "status": "完了",
+      "createdAt": "2026-07-15 15:21:02.395000",
+      "content": "演習問題 1"
+    },
+    {
+      "id": "a702bcdb-de8c-4502-8bdb-a21a38b5bf37",
+      "subject": "公民",
+      "type": "課題",
+      "deadline": "2026-07-16",
+      "alertDays": 3,
+      "link": "",
+      "memo": "",
+      "status": "未完了",
+      "createdAt": "2026-07-15 15:21:21.311000",
+      "content": "問題集 1"
+    },
+    {
+      "id": "696ed0e8-5437-44ba-9276-847ff9c5697e",
+      "subject": "公民",
+      "type": "課題",
+      "deadline": "2026-08-31",
+      "alertDays": 10,
+      "link": "",
+      "memo": "",
+      "status": "完了",
+      "createdAt": "2026-07-21 00:32:37.369000",
+      "content": "プリント 1枚"
+    },
+    {
+      "id": "5701e745-0f72-41f7-aa58-2da4f5c89995",
+      "subject": "国語",
+      "type": "課題",
+      "deadline": "2026-08-31",
+      "alertDays": 10,
+      "link": "",
+      "memo": "",
+      "status": "完了",
+      "createdAt": "2026-07-21 00:47:09.724000",
+      "content": "復習 1"
+    },
+    {
+      "id": "d7f85120-a933-485d-ad9a-f694ea78dcd9",
+      "subject": "歴史",
+      "type": "課題",
+      "deadline": "2026-08-31",
+      "alertDays": 3,
+      "link": "",
+      "memo": "",
+      "status": "完了",
+      "createdAt": "2026-07-21 00:48:05.003000",
+      "content": "ワーク 1"
+    },
+    {
+      "id": "ee411853-6cd4-4839-9910-2c476b6461e1",
+      "subject": "地理",
+      "type": "課題",
+      "deadline": "2026-09-04",
+      "alertDays": 3,
+      "link": "",
+      "memo": "",
+      "status": "完了",
+      "createdAt": "2026-07-21 00:48:29.328000",
+      "content": "読み物 1"
+    },
+    {
+      "id": "7ec43926-291a-4951-92ac-1acc12677691",
+      "subject": "地理",
+      "type": "課題",
+      "deadline": "2026-09-04",
+      "alertDays": 3,
+      "link": "",
+      "memo": "",
+      "status": "完了",
+      "createdAt": "2026-07-21 00:48:45.590000",
+      "content": "計算 1"
+    },
+    {
+      "id": "6e8933e3-b46d-4c78-8172-6d84255d11ff",
+      "subject": "地理",
+      "type": "テスト",
+      "deadline": "2026-09-24",
+      "alertDays": 3,
+      "link": "",
+      "memo": "",
+      "status": "未完了",
+      "createdAt": "2026-09-07 21:26:31.396000",
+      "content": "確認問題 1"
+    },
+    {
+      "id": "f46ac0e1-a0d8-4b0a-b391-06d1ccd1dae5",
+      "subject": "国語",
+      "type": "課題",
+      "deadline": "2026-10-19",
+      "alertDays": 4,
+      "link": "",
+      "memo": "",
+      "status": "未完了",
+      "createdAt": "2026-09-27 19:18:10.910000",
+      "content": "予習 1"
+    },
+    {
+      "id": "1ea789f7-2fec-4153-96cd-110e7c4f5cb4",
+      "subject": "数学",
+      "type": "テスト",
+      "deadline": "2026-10-10",
+      "alertDays": 3,
+      "link": "",
+      "memo": "",
+      "status": "未完了",
+      "createdAt": "2026-09-27 23:31:29.017000",
+      "content": "教材 P1〜P10"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+TesMa
+Copyright 2026 rankoi
+
+This product includes software licensed under the Apache License, Version 2.0
+(see the LICENSE file at the root of this repository).
+
+The following third-party assets and libraries are bundled or used by this
+project. They remain under their own licenses and are not part of the
+project's Apache-2.0 licensing above.
+
+------------------------------------------------------------------------------
+Font: Plus Jakarta Sans
+------------------------------------------------------------------------------
+Copyright 2020 The Plus Jakarta Sans Project Authors
+(https://github.com/tokotype/PlusJakartaSans)
+
+Licensed under the SIL Open Font License, Version 1.1.
+Full license text: android/app/src/main/assets/OFL-PlusJakartaSans.txt
+(also bundled inside the app for OFL compliance).
+
+Bundled files: android/app/src/main/res/font/plus_jakarta_sans_*.ttf
+
+------------------------------------------------------------------------------
+Icons: Material Symbols Outlined
+------------------------------------------------------------------------------
+Source: Google — material-design-icons
+(https://github.com/google/material-design-icons)
+
+Licensed under the Apache License, Version 2.0.
+Bundled files: android/app/src/main/res/drawable/ic_*.xml
+(official VectorDrawable assets; task_alt uses the FILL=1 variant).
+
+------------------------------------------------------------------------------
+Build dependencies
+------------------------------------------------------------------------------
+AndroidX (Compose / Room / WorkManager / Lifecycle / Core / Activity),
+kotlinx-coroutines, and the Kotlin/AGP toolchain are each licensed under the
+Apache License, Version 2.0. They are resolved at build time and are not
+shipped as source within this repository.
