@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -595,7 +596,13 @@ private fun AlertDaysField(value: String, onValueChange: (String) -> Unit) {
     }
 }
 
-/** 1行テキスト入力（アイコン付き）。リンク・メモ用。 */
+/**
+ * 1行テキスト入力（アイコン付き）。リンク・メモ用。
+ *
+ * issue #7: BasicTextField 自体を表示枠の高さいっぱいに広げ、表示枠内のどこをタップ
+ * してもキーボードが開くようにする（以前はテキスト/placeholder が描画される 1 行帯
+ * しかタップできず、枠の上下をタップするとキーボードが開なかった）。
+ */
 @Composable
 private fun TesMaTextField(
     value: String,
@@ -622,28 +629,36 @@ private fun TesMaTextField(
             tint = OnSecondaryFixedVariant,
             modifier = Modifier.size(24.dp)
         )
-        Box(modifier = Modifier.weight(1f)) {
-            if (value.isEmpty()) {
-                Text(
-                    placeholder,
-                    color = OutlineVariant,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Medium
-                )
+        BasicTextField(
+            value = value,
+            onValueChange = onValueChange,
+            keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+            singleLine = true,
+            textStyle = TextStyle(
+                color = OnSurface,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Medium
+            ),
+            cursorBrush = SolidColor(Primary),
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight(),
+            decorationBox = { innerTextField ->
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.CenterStart
+                ) {
+                    if (value.isEmpty()) {
+                        Text(
+                            placeholder,
+                            color = OutlineVariant,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                    innerTextField()
+                }
             }
-            BasicTextField(
-                value = value,
-                onValueChange = onValueChange,
-                keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-                singleLine = true,
-                textStyle = TextStyle(
-                    color = OnSurface,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Medium
-                ),
-                cursorBrush = SolidColor(Primary),
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
+        )
     }
 }
