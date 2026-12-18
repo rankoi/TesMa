@@ -49,6 +49,7 @@ import jp.rankoi.tesma.R
 import jp.rankoi.tesma.data.model.Task
 import jp.rankoi.tesma.domain.DateFormats
 import jp.rankoi.tesma.domain.DeadlineBadge
+import jp.rankoi.tesma.domain.FormValidation
 import jp.rankoi.tesma.domain.TaskDisplay
 import jp.rankoi.tesma.domain.TaskDisplayLogic
 import jp.rankoi.tesma.ui.AppViewModel
@@ -419,8 +420,8 @@ private fun TaskCardContent(
             }
         }
 
-        // リンク（ある場合）
-        if (task.link.isNotEmpty()) {
+        // リンク（ある場合）。http/https のスキームのみボタンを表示（issue #3）
+        if (FormValidation.isSafeLink(task.link)) {
             LinkButton(link = task.link)
         }
     }
@@ -566,10 +567,13 @@ private fun LinkButton(link: String) {
             .background(Primary.copy(alpha = 0.1f))
             .clickable(interactionSource = interactionSource, indication = null) {
                 // 外部ブラウザで開く（ユーザー操作時のみ。オフラインアプリでもリンク先は外部）
-                try {
-                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link)))
-                } catch (e: Exception) {
-                    // ブラウザがない場合は無視
+                // スキーム検証（http/https のみ）を通過したリンクのみ起動する（issue #3）
+                if (FormValidation.isSafeLink(link)) {
+                    try {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link)))
+                    } catch (e: Exception) {
+                        // ブラウザがない場合は無視
+                    }
                 }
             }
             .padding(horizontal = 16.dp, vertical = 8.dp),
