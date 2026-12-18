@@ -44,6 +44,25 @@ class AlertRulesTest {
         assertNull(AlertRules.itemFor(task(deadline = today.minusDays(5), alertDays = 3), today))
     }
 
+    /** issue #5: 提出済みタスクはどの判定にも抵触せず、通知しない。 */
+    @Test
+    fun submittedTaskIsNotNotified() {
+        assertNull(
+            AlertRules.itemFor(task(deadline = today.plusDays(1), alertDays = 3, status = "提出済み"), today)
+        )
+        assertNull(
+            AlertRules.itemFor(task(deadline = today.plusDays(3), alertDays = 3, status = "提出済み"), today)
+        )
+        assertNull(
+            AlertRules.itemFor(
+                task(type = "テスト", deadline = today.plusDays(2), alertDays = 3, status = "提出済み"), today
+            )
+        )
+        assertNull(
+            AlertRules.itemFor(task(deadline = today.plusDays(2), alertDays = 0, status = "提出済み"), today)
+        )
+    }
+
     @Test
     fun assignmentDayBeforeIsNotified() {
         val item = AlertRules.itemFor(task(deadline = today.plusDays(1), alertDays = 3), today)
