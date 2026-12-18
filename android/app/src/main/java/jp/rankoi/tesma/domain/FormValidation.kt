@@ -18,4 +18,20 @@ object FormValidation {
         if (!trimmed.all { it.isDigit() }) return null
         return trimmed.toIntOrNull()?.takeIf { it >= 0 }
     }
+
+    /**
+     * リンクを外部ブラウザで開いてよいかのスキーム検証（issue #3）。
+     * http/https のみ許可する。file://・content://・intent://・javascript:・
+     * スキームなし（例: "example.com"）などはすべて不可。
+     */
+    fun isSafeLink(url: String): Boolean {
+        val trimmed = url.trim()
+        val schemeEnd = trimmed.indexOf(':')
+        // スキームがない・空のスキーム（"://..."）は不可
+        if (schemeEnd <= 0) return false
+        val scheme = trimmed.substring(0, schemeEnd).lowercase()
+        if (scheme != "http" && scheme != "https") return false
+        // "https:" のように本体が空の文字列も不可
+        return trimmed.length > schemeEnd + 1
+    }
 }
