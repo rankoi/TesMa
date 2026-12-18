@@ -4,11 +4,24 @@ import jp.rankoi.tesma.data.model.Task
 import java.time.LocalDate
 
 /**
- * 通知判定ルール。本家 checkAndSendAlerts()（§7.1）に忠実。
- * Discord 向けの Markdown `**` / `*` は §7.2 に従い除去したプレーンテキストとする。
+ * 通知判定ルール。
+ *
+ * issue #6: 従来の 1 回バッチ通知（既定 07:00）を**朝 / 夕方の 2 スロット**に分割し、
+ * スロットごとに通知内容を変える:
+ *  - 朝: 当日の項目（新設の「本日提出」「本日実施」）+ 期限まであとN日 + テスト2日前
+ *  - 夕: 前日の項目（「提出前日」「テスト前日」）+ 「今夜カバンに入れて準備」の文言
+ *
+ * 根拠（issue #6）: 「朝通知するのと夜通知するのでは少し意味が変わってくる。
+ * 翌日提出の課題に前日にカバンに入れたかを聞くのはあまり意味がない」。
+ * 前日リマインドは準備の時間（夕方）に届くようになった。
+ *
  * alertDays は**生値**を使う（本家 row[4] をそのまま比較。0 はどの diffDays にも一致しない）。
+ * Discord 向けの Markdown `**` / `*` は §7.2 に従い除去したプレーンテキストとする。
  */
 object AlertRules {
+
+    /** 通知スロット（issue #6）。 */
+    enum class Slot { MORNING, EVENING }
 
     /** 完了済みタスクの接頭辞（`✅ **[完了済]**` の Markdown 除去版）。 */
     const val COMPLETED_PREFIX = "✅ [完了済] "
@@ -20,11 +33,23 @@ object AlertRules {
     /** 項目区切り（本家 `"\n\n-----------------\n\n"`、ダッシュ17個）。 */
     val BATCH_SEPARATOR = "\n\n" + "-".repeat(17) + "\n\n"
 
-    /** バッチ通知のタイトル（`📢 **本日のTesMaリマインド**` の Markdown 除去版）。 */
+    /** 朝バッチのタイトル（`📢 **本日のTesMaリマインド**` の Markdown 除去版）。 */
     const val BATCH_TITLE = "📢 本日のTesMaリマインド"
 
-    /** バッチ末尾の挨拶。 */
+    /** 朝バッチ末尾の挨拶。 */
     const val BATCH_TAIL = "\n\n今日も頑張りましょう！"
+
+    /** 夕バッチのタイトル（issue #6）。 */
+    const val EVENING_TITLE = "🎒 明日のTesMaリマインド"
+
+    /** 夕バッチ末尾の挨拶（issue #6）。 */
+    const val EVENING_TAIL = "\n\n明日も頑張りましょう！"
+
+    /**
+     * 夕方の「前日」準備文言（issue #6）。未完了項目の末尾に追加する。
+     * 完了済みには 💡 接尾辞（カバン文言入り）があるため追加しない。
+     */
+    const val EVENING_PREP_LINE = "\n🎒 今夜カバンに入れて準備しておきましょう！"
 
     data class Item(
         val alertType: String,
@@ -36,27 +61,30 @@ object AlertRules {
     )
 
     /**
-     * 1行分の判定。通知しない場合は null。
-     * - diffDays <= 0（当日・過去）は通知しない
-     * - テスト: 1日前 → 「🚨 【テスト前日】」 / 2日前 → 「⚠️ 【テスト2日前】」 / alertDays → 「🔔 【テストまであとN日】」
-     * - 課題・その他: 1日前 → 「🚨 【提出前日】」 / alertDays → 「🔔 【期限まであとN日】」
+     * 1行×スロット分の判定。通知しない場合は null。
+     * - 朝（MORNING）:
+     *   - diffDays == 0（当日）→ 「📌 【本日提出】」/「📌 【本日実施】」（issue #6 で新設）
+     *   - テスト: 2日前 → 「⚠️ 【テスト2日前】」 / alertDays → 「🔔 【テストまであとN日】」
+     *   - 課題・その他: alertDays → 「🔔 【期限まであとN日】」
+     *   - 前日（days==1）は夕通知の担当のため朝では通知しない（二重通知を避ける）
+     * - 夕（EVENING）:
+     *   - diffDays == 1（前日）→ 「🚨 【提出前日】」/「🚨 【テスト前日】」
      * 完了済みも対象（item.completed で本文装飾を変える）。
      */
-    fun itemFor(task: Task, today: LocalDate): Item? {
+    fun itemFor(task: Task, today: LocalDate, slot: Slot): Item? {
         val diff = TaskDisplayLogic.diffDays(today, task.deadline)
-        if (diff <= 0) return null
         val days = diff.toInt()
-        val alertDays = task.alertDays
-        val alertType: String = when {
-            task.isQuiz -> when {
-                days == 1 -> "🚨 【テスト前日】"
-                days == 2 -> "⚠️ 【テスト2日前】"
-                days == alertDays -> "🔔 【テストまであと${days}日】"
+        val alertType: String = when (slot) {
+            Slot.MORNING -> when {
+                days == 0 -> if (task.isQuiz) "📌 【本日実施】" else "📌 【本日提出】"
+                task.isQuiz && days == 2 -> "⚠️ 【テスト2日前】"
+                // 前日（days==1）は夕通知の担当。alertDays==1 の場合もここで一致させない
+                days > 1 && days == task.alertDays ->
+                    if (task.isQuiz) "🔔 【テストまであと${days}日】" else "🔔 【期限まであと${days}日】"
                 else -> return null
             }
-            else -> when {
-                days == 1 -> "🚨 【提出前日】"
-                days == alertDays -> "🔔 【期限まであと${days}日】"
+            Slot.EVENING -> when {
+                days == 1 -> if (task.isQuiz) "🚨 【テスト前日】" else "🚨 【提出前日】"
                 else -> return null
             }
         }
@@ -70,7 +98,16 @@ object AlertRules {
         return if (item.completed) "$COMPLETED_PREFIX$body$COMPLETED_SUFFIX" else body
     }
 
-    /** バッチ本文: 項目をセパレータで結合 + 末尾の挨拶。 */
-    fun batchBody(items: List<Item>): String =
-        items.joinToString(BATCH_SEPARATOR) { itemMessage(it) } + BATCH_TAIL
+    /**
+     * バッチ本文: 項目をセパレータで結合 + 末尾の挨拶。
+     * issue #6: 夕バッチは未完了項目に準備文言（[EVENING_PREP_LINE]）を付け、
+     * 末尾挨拶も夕版を使う。
+     */
+    fun batchBody(items: List<Item>, slot: Slot = Slot.MORNING): String {
+        val body = items.joinToString(BATCH_SEPARATOR) { item ->
+            val message = itemMessage(item)
+            if (slot == Slot.EVENING && !item.completed) message + EVENING_PREP_LINE else message
+        }
+        return body + if (slot == Slot.EVENING) EVENING_TAIL else BATCH_TAIL
+    }
 }

@@ -18,7 +18,10 @@ import jp.rankoi.tesma.R
 object NotificationHelper {
 
     const val CHANNEL_ID = "tesma_reminders"
-    private const val NOTIFICATION_ID = 1001
+
+    /** スロットごとの通知 ID（issue #6: 朝と夕方の通知がお互いを上書きしない）。 */
+    const val NOTIFICATION_ID_MORNING = 1001
+    const val NOTIFICATION_ID_EVENING = 1002
 
     fun ensureChannel(context: Context) {
         val manager =
@@ -45,8 +48,9 @@ object NotificationHelper {
     /**
      * 1回のバッチ通知を発行する（§7.2: 本家同様 1通知に全該当項目を列挙）。
      * 通知タップでアプリが起動する。
+     * issue #6: 通知 ID はスロットごとに分ける（朝/夕で上書きしない）。
      */
-    fun notifyReminders(context: Context, title: String, body: String) {
+    fun notifyReminders(context: Context, title: String, body: String, notificationId: Int) {
         ensureChannel(context)
         if (permissionNeeded(context)) return
 
@@ -54,7 +58,7 @@ object NotificationHelper {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
         val pendingIntent = PendingIntent.getActivity(
-            context, 0, intent, PendingIntent.FLAG_IMMUTABLE
+            context, notificationId, intent, PendingIntent.FLAG_IMMUTABLE
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
@@ -64,6 +68,6 @@ object NotificationHelper {
             .setAutoCancel(true)
             .setColor(ContextCompat.getColor(context, R.color.primary))
             .build()
-        NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
+        NotificationManagerCompat.from(context).notify(notificationId, notification)
     }
 }
