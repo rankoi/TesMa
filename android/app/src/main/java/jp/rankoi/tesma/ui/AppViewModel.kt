@@ -584,9 +584,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _uiState.update { it.copy(settingsVisible = false) }
     }
 
-    fun saveNotificationTime(hour: Int, minute: Int) {
-        prefs.notifyHour = hour
-        prefs.notifyMinute = minute
+    /** 通知時刻の保存（issue #6: evening=true で夕スロット）。変更後は両スロット再スケジュール。 */
+    fun saveNotificationTime(hour: Int, minute: Int, evening: Boolean = false) {
+        if (evening) {
+            prefs.notifyEveningHour = hour
+            prefs.notifyEveningMinute = minute
+        } else {
+            prefs.notifyHour = hour
+            prefs.notifyMinute = minute
+        }
         AlertScheduler.schedule(getApplication(), force = true)
         _uiState.update { it.copy(settingsVisible = false) }
     }
