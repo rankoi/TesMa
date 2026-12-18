@@ -77,7 +77,7 @@ data class AddFormState(
 
 /** カード処理中状態（§6.3: ボタン無効化 + 「処理中...」+ sync 逆回転）。 */
 data class ProcessingState(val taskId: String, val kind: Kind) {
-    enum class Kind { DELETE, COMPLETE, UNDO }
+    enum class Kind { DELETE, COMPLETE, UNDO, SUBMIT, UNSUBMIT }
 }
 
 data class UiState(
@@ -335,6 +335,47 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         ) { confirmed ->
             if (confirmed) {
                 startProcessing(id, ProcessingState.Kind.UNDO)
+                viewModelScope.launch {
+                    try {
+                        taskRepository.updateStatus(id, Task.STATUS_PENDING)
+                    } catch (e: Exception) {
+                        showError(e)
+                    }
+                    stopProcessing()
+                }
+            }
+        }
+    }
+
+    /**
+     * issue #5: 課題を「提出済み」にする。提出済みタスクはリマインド通知の対象外
+     * （AlertRules.itemFor が null を返す）。
+     */
+    fun submitAssignment(id: String) {
+        startProcessing(id, ProcessingState.Kind.SUBMIT)
+        viewModelScope.launch {
+            try {
+                taskRepository.updateStatus(id, Task.STATUS_SUBMITTED)
+            } catch (e: Exception) {
+                showError(e)
+            }
+            stopProcessing()
+        }
+    }
+
+    /** issue #5: 提出の取り消し（確認ダイアログ経由で「未完了」に戻す）。 */
+    fun undoSubmit(id: String) {
+        showDialog(
+            DialogState(
+                titleRes = R.string.dialog_undo_submit_title,
+                messageRes = R.string.dialog_undo_message,
+                icon = DialogIcon.UNDO,
+                confirm = true,
+                iconTintError = true
+            )
+        ) { confirmed ->
+            if (confirmed) {
+                startProcessing(id, ProcessingState.Kind.UNSUBMIT)
                 viewModelScope.launch {
                     try {
                         taskRepository.updateStatus(id, Task.STATUS_PENDING)

@@ -17,17 +17,19 @@ data class Task(
     val alertDays: Int,      // 生値
     val link: String,
     val memo: String,
-    val status: String,      // "未完了" / "完了"
+    val status: String,      // "未完了" / "完了" / "提出済み"（issue #5）
     val createdAt: Long,     // 登録日時（epoch millis）
     val content: String,
     val customColor: String  // 教科色（JOIN 付与。見つからなければ #007bff）
 ) {
     val isQuiz: Boolean get() = type == TYPE_QUIZ
     val isCompleted: Boolean get() = status == STATUS_COMPLETED
+    val isSubmitted: Boolean get() = status == STATUS_SUBMITTED
 
     companion object {
         const val STATUS_PENDING = "未完了"
         const val STATUS_COMPLETED = "完了"
+        const val STATUS_SUBMITTED = "提出済み"
         const val TYPE_ASSIGNMENT = "課題"
         const val TYPE_QUIZ = "テスト"
     }
