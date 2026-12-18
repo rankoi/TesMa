@@ -462,14 +462,27 @@ fun SettingsDialogHost(visible: Boolean, vm: AppViewModel) {
                 fontSize = 14.sp,
                 lineHeight = 21.sp
             )
-            Text(
-                stringResource(
-                    R.string.settings_current_time,
-                    String.format(Locale.ROOT, "%02d:%02d", prefs.notifyHour, prefs.notifyMinute)
+            // issue #6: 朝/夕方の通知時刻を2つに分けて設定する
+            SettingsTimeRow(
+                labelRes = R.string.settings_morning_time,
+                timeText = String.format(Locale.ROOT, "%02d:%02d", prefs.notifyHour, prefs.notifyMinute),
+                hour = prefs.notifyHour,
+                minute = prefs.notifyMinute,
+                vm = vm,
+                evening = false
+            )
+            SettingsTimeRow(
+                labelRes = R.string.settings_evening_time,
+                timeText = String.format(
+                    Locale.ROOT,
+                    "%02d:%02d",
+                    prefs.notifyEveningHour,
+                    prefs.notifyEveningMinute
                 ),
-                color = OnSurface,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold
+                hour = prefs.notifyEveningHour,
+                minute = prefs.notifyEveningMinute,
+                vm = vm,
+                evening = true
             )
             Row(
                 modifier = Modifier
@@ -493,35 +506,62 @@ fun SettingsDialogHost(visible: Boolean, vm: AppViewModel) {
                         fontWeight = FontWeight.Bold
                     )
                 }
-
-                val (changeIs, changeMod) = rememberPressScale()
-                Box(
-                    modifier = changeMod
-                        .clip(CircleShape)
-                        .background(Primary)
-                        .clickable(interactionSource = changeIs, indication = null) {
-                            val themed = ContextThemeWrapper(
-                                context,
-                                android.R.style.Theme_DeviceDefault_Light_Dialog_Alert
-                            )
-                            TimePickerDialog(
-                                themed,
-                                { _, hour, minute -> vm.saveNotificationTime(hour, minute) },
-                                prefs.notifyHour,
-                                prefs.notifyMinute,
-                                true // 24時間表記
-                            ).show()
-                        }
-                        .padding(horizontal = 20.dp, vertical = 10.dp)
-                ) {
-                    Text(
-                        stringResource(R.string.settings_change_time),
-                        color = OnPrimary,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
             }
+        }
+    }
+}
+
+/** issue #6: 通知時刻の行（ラベル＋「時刻を変更」ボタン）。[evening] で夕スロットを選択。 */
+@Composable
+private fun SettingsTimeRow(
+    labelRes: Int,
+    timeText: String,
+    hour: Int,
+    minute: Int,
+    vm: AppViewModel,
+    evening: Boolean
+) {
+    val context = LocalContext.current
+    val (changeIs, changeMod) = rememberPressScale()
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            stringResource(labelRes, timeText),
+            color = OnSurface,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.weight(1f)
+        )
+        Box(
+            modifier = changeMod
+                .clip(CircleShape)
+                .background(Primary)
+                .clickable(interactionSource = changeIs, indication = null) {
+                    val themed = ContextThemeWrapper(
+                        context,
+                        android.R.style.Theme_DeviceDefault_Light_Dialog_Alert
+                    )
+                    TimePickerDialog(
+                        themed,
+                        { _, pickedHour, pickedMinute ->
+                            vm.saveNotificationTime(pickedHour, pickedMinute, evening)
+                        },
+                        hour,
+                        minute,
+                        true // 24時間表記
+                    ).show()
+                }
+                .padding(horizontal = 20.dp, vertical = 10.dp)
+        ) {
+            Text(
+                stringResource(R.string.settings_change_time),
+                color = OnPrimary,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold
+            )
         }
     }
 }
