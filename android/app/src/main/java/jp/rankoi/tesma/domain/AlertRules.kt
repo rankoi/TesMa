@@ -37,12 +37,14 @@ object AlertRules {
 
     /**
      * 1行分の判定。通知しない場合は null。
+     * - 提出済みタスクは通知しない（issue #5: 提出したものはリマインドしない）
      * - diffDays <= 0（当日・過去）は通知しない
      * - テスト: 1日前 → 「🚨 【テスト前日】」 / 2日前 → 「⚠️ 【テスト2日前】」 / alertDays → 「🔔 【テストまであとN日】」
      * - 課題・その他: 1日前 → 「🚨 【提出前日】」 / alertDays → 「🔔 【期限まであとN日】」
      * 完了済みも対象（item.completed で本文装飾を変える）。
      */
     fun itemFor(task: Task, today: LocalDate): Item? {
+        if (task.isSubmitted) return null
         val diff = TaskDisplayLogic.diffDays(today, task.deadline)
         if (diff <= 0) return null
         val days = diff.toInt()
