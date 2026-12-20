@@ -21,6 +21,7 @@ class AlertRulesTest {
         deadline: LocalDate,
         alertDays: Int,
         status: String = "未完了",
+        submitted: Boolean = false,
         subject: String = "数学III",
         content: String = "問題集 P20〜25"
     ) = Task(
@@ -32,6 +33,7 @@ class AlertRulesTest {
         link = "",
         memo = "",
         status = status,
+        submitted = submitted,
         createdAt = 0L,
         content = content,
         customColor = "#007bff"
@@ -42,6 +44,31 @@ class AlertRulesTest {
         assertNull(AlertRules.itemFor(task(deadline = today, alertDays = 3), today))
         assertNull(AlertRules.itemFor(task(deadline = today.minusDays(1), alertDays = 3), today))
         assertNull(AlertRules.itemFor(task(deadline = today.minusDays(5), alertDays = 3), today))
+    }
+
+    /** issue #5: 提出済み（submitted フラグ）タスクはどの判定にも抵触せず、通知しない。 */
+    @Test
+    fun submittedTaskIsNotNotified() {
+        assertNull(
+            AlertRules.itemFor(task(deadline = today.plusDays(1), alertDays = 3, submitted = true), today)
+        )
+        assertNull(
+            AlertRules.itemFor(task(deadline = today.plusDays(3), alertDays = 3, submitted = true), today)
+        )
+        assertNull(
+            AlertRules.itemFor(
+                task(type = "テスト", deadline = today.plusDays(2), alertDays = 3, submitted = true), today
+            )
+        )
+        assertNull(
+            AlertRules.itemFor(task(deadline = today.plusDays(2), alertDays = 0, submitted = true), today)
+        )
+        // status「完了」と独立: 完了済みかつ提出済みでも通知しない
+        assertNull(
+            AlertRules.itemFor(
+                task(deadline = today.plusDays(1), alertDays = 3, status = "完了", submitted = true), today
+            )
+        )
     }
 
     @Test

@@ -42,7 +42,10 @@
     <string name="edit">編集</string>
     <string name="complete">完了</string>
     <string name="complete_quiz">対策完了</string>
+    <!-- issue #5: 提出ボタン（完了と分けて押せる。提出済みはリマインド対象外） -->
+    <string name="submit_button">提出</string>
     <string name="undo_complete">完了を取り消す</string>
+    <string name="undo_submit">提出を取り消す</string>
     <string name="processing">処理中...</string>
     <string name="back_home">ホームに戻る</string>
     <string name="back">戻る</string>
@@ -53,6 +56,8 @@
     <string name="badge_expired">期限切れ (%1$d日超過)</string>
     <string name="badge_completed">完了済み</string>
     <string name="badge_quiz_completed">対策完了済み</string>
+    <!-- issue #5: 提出済みバッジ -->
+    <string name="badge_submitted">提出済み</string>
 
     <!-- カード見出し -->
     <string name="label_deadline">期限</string>
