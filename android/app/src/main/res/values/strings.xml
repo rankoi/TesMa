@@ -85,9 +85,9 @@
 
     <!-- 移植側: 通知設定（§7.2）。issue #6: 朝/夕方 の2時刻 -->
     <string name="settings_title">通知設定</string>
-    <string name="settings_message">毎日、指定した時刻にリマインド通知を送信します。</string>
-    <string name="settings_morning_time">午前の通知時刻: %1$s</string>
-    <string name="settings_evening_time">午後の通知時刻: %1$s</string>
+    <string name="settings_message">1日に2回、朝と夕方にリマインド通知を送信します。</string>
+    <string name="settings_morning_time">朝の通知時刻: %1$s</string>
+    <string name="settings_evening_time">夕方の通知時刻: %1$s</string>
     <string name="settings_change_time">時刻を変更</string>
 
     <!-- 移植側: 教科名管理（学年変更対応） -->

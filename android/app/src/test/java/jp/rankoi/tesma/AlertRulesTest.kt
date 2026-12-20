@@ -47,19 +47,19 @@ class AlertRulesTest {
     private fun evening(t: Task) = AlertRules.itemFor(t, today, AlertRules.Slot.EVENING)
 
     @Test
-    fun morningNotifiesTodayItems() {
-        // issue #6 で新設: 当日の項目を朝に通知する
-        assertEquals("📌 【本日提出】", morning(task(deadline = today, alertDays = 3))!!.alertType)
-        assertEquals("📌 【本日実施】", morning(task(type = "テスト", deadline = today, alertDays = 3))!!.alertType)
-        // alertDays=0 でも「本日」は通知される（days==0 判定は alertDays に依存しない）
-        assertEquals("📌 【本日提出】", morning(task(deadline = today, alertDays = 0))!!.alertType)
-        // 夕方の担当（前日）とは二重通知にならない
+    fun todayIsNotNotifiedInAnySlot() {
+        // レビュー判断（issue #6）: 「本日提出」「本日実施」通知は削除。
+        // 本家 §7.1 忠実: 当日（diffDays <= 0）は通知しない。
+        assertNull(morning(task(deadline = today, alertDays = 3)))
+        assertNull(morning(task(type = "テスト", deadline = today, alertDays = 3)))
+        // alertDays=0 でも「本日」は通知されない
+        assertNull(morning(task(deadline = today, alertDays = 0)))
         assertNull(evening(task(deadline = today, alertDays = 3)))
     }
 
     @Test
     fun pastIsNotNotifiedInAnySlot() {
-        // 過去日は両スロットとも通知しない（当日は朝のみ）
+        // 過去日は両スロットとも通知しない（当日も両スロットとも通知しない）
         assertNull(morning(task(deadline = today.minusDays(1), alertDays = 3)))
         assertNull(morning(task(deadline = today.minusDays(5), alertDays = 3)))
         assertNull(evening(task(deadline = today.minusDays(1), alertDays = 3)))

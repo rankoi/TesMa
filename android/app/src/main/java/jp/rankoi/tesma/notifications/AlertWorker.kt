@@ -15,6 +15,10 @@ import java.time.LocalDate
  * 全タスクを走査（表示フィルタなし・完了済み含む）し、inputData のスロット
  * （朝/夕）に該当する項目が1件以上なら 1回のバッチ通知を発行する。
  * スロットごとにタイトル・本文・通知 ID が異なる（朝夕で通知が上書きしない）。
+ *
+ * 実行日基準（AGENTS.md §7.2）: [today] はワーカー実行時の LocalDate.now()。
+ * WorkManager の周期通知は Doze / battery 最適化等で遅延することがあり、
+ * 判定（「期限まであとN日」「前日」等）は常に実行日基準で行う。
  */
 class AlertWorker(appContext: Context, params: WorkerParameters) :
     CoroutineWorker(appContext, params) {
