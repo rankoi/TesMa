@@ -23,6 +23,10 @@ interface TaskDao {
     @Query("UPDATE tasks SET status = :status WHERE id = :id")
     suspend fun updateStatus(id: String, status: String)
 
+    /** issue #5: 提出フラグを更新（status と独立）。 */
+    @Query("UPDATE tasks SET submitted = :submitted WHERE id = :id")
+    suspend fun updateSubmitted(id: String, submitted: Boolean)
+
     @Query("UPDATE tasks SET deadline = :deadline, content = :content WHERE id = :id")
     suspend fun updateDeadlineAndContent(id: String, deadline: String, content: String)
 

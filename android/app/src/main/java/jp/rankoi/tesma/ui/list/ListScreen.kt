@@ -630,23 +630,30 @@ private fun TaskCardActions(
             EditButton(task, vm, itemModifier)
         }
         val fullModifier = if (wide) Modifier else Modifier.fillMaxWidth()
-        when {
-            // 提出済み: 取り消しのみ（issue #5）
-            task.isSubmitted -> UndoSubmitButton(task, processing, vm, fullModifier)
-            task.isCompleted -> UndoButton(task, processing, vm, fullModifier)
-            // テスト: 完了（対策完了）のみ（issue #5: 提出は課題のみ）
-            task.isQuiz -> CompleteButton(task, processing, vm, fullModifier)
-            else -> {
-                // 課題: 完了ボタンを「完了」と「提出」に分けて押せるようにする（issue #5）
-                Row(
-                    modifier = if (wide) Modifier else Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    val itemModifier = if (wide) Modifier else Modifier.weight(1f)
-                    CompleteButton(task, processing, vm, itemModifier)
-                    SubmitButton(task, processing, vm, itemModifier)
-                }
+        // issue #5: 「完了」と「提出」は独立フラグ（レビュー指摘）。課題は両トグルを、
+        // テストは完了トグルのみ表示する。
+        if (task.isQuiz) {
+            // テスト: 完了トグルのみ（提出は課題のみ。issue #5）
+            if (task.isCompleted) {
+                UndoButton(task, processing, vm, fullModifier)
+            } else {
+                CompleteButton(task, processing, vm, fullModifier)
             }
+        } else if (wide) {
+            // 課題（ワイド）: 完了トグル＋提出トグルを横並び
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (task.isCompleted) UndoButton(task, processing, vm, Modifier)
+                else CompleteButton(task, processing, vm, Modifier)
+                if (task.isSubmitted) UndoSubmitButton(task, processing, vm, Modifier)
+                else SubmitButton(task, processing, vm, Modifier)
+            }
+        } else {
+            // 課題（狭い画面）: 縦積みの全幅配置。半分の幅だと「処理中...」が見切れる
+            // ため（レビュー指摘）
+            if (task.isCompleted) UndoButton(task, processing, vm, fullModifier)
+            else CompleteButton(task, processing, vm, fullModifier)
+            if (task.isSubmitted) UndoSubmitButton(task, processing, vm, fullModifier)
+            else SubmitButton(task, processing, vm, fullModifier)
         }
     }
 }

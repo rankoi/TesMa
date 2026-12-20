@@ -348,14 +348,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * issue #5: 課題を「提出済み」にする。提出済みタスクはリマインド通知の対象外
+     * issue #5: 課題を提出済みにする（submitted フラグ。status と独立 — レビュー指摘で
+     * 「完了」とは別フラグにした）。提出済みタスクはリマインド通知の対象外
      * （AlertRules.itemFor が null を返す）。
+     * ユーザー判断: 確認ダイアログなしの 1タップ（取り消しは「提出を取り消す」から可能）。
      */
     fun submitAssignment(id: String) {
         startProcessing(id, ProcessingState.Kind.SUBMIT)
         viewModelScope.launch {
             try {
-                taskRepository.updateStatus(id, Task.STATUS_SUBMITTED)
+                taskRepository.updateSubmitted(id, true)
             } catch (e: Exception) {
                 showError(e)
             }
@@ -363,28 +365,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** issue #5: 提出の取り消し（確認ダイアログ経由で「未完了」に戻す）。 */
+    /** issue #5: 提出の取り消し（1タップ。提出と同様にダイアログなし — ユーザー判断）。 */
     fun undoSubmit(id: String) {
-        showDialog(
-            DialogState(
-                titleRes = R.string.dialog_undo_submit_title,
-                messageRes = R.string.dialog_undo_message,
-                icon = DialogIcon.UNDO,
-                confirm = true,
-                iconTintError = true
-            )
-        ) { confirmed ->
-            if (confirmed) {
-                startProcessing(id, ProcessingState.Kind.UNSUBMIT)
-                viewModelScope.launch {
-                    try {
-                        taskRepository.updateStatus(id, Task.STATUS_PENDING)
-                    } catch (e: Exception) {
-                        showError(e)
-                    }
-                    stopProcessing()
-                }
+        startProcessing(id, ProcessingState.Kind.UNSUBMIT)
+        viewModelScope.launch {
+            try {
+                taskRepository.updateSubmitted(id, false)
+            } catch (e: Exception) {
+                showError(e)
             }
+            stopProcessing()
         }
     }
 
