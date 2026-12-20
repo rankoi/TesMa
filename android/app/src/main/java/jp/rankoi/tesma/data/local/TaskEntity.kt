@@ -2,6 +2,7 @@ package jp.rankoi.tesma.data.local
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import androidx.room.ColumnInfo
 
 /**
  * tasks テーブル。元 タスクDB の列 A〜J に対応する。
@@ -17,6 +18,8 @@ data class TaskEntity(
     val link: String,
     val memo: String,
     val status: String,
+    /** issue #5: 提出フラグ（v2 で追加。§8 データ保全のため ALTER TABLE で移行）。 */
+    @ColumnInfo(name = "submitted", defaultValue = "0") val submitted: Boolean,
     val createdAt: Long,
     val content: String
 )

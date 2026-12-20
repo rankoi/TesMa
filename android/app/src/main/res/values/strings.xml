@@ -71,8 +71,6 @@
     <string name="dialog_comm_error">通信エラー</string>
     <string name="dialog_undo_title">完了を取り消す</string>
     <string name="dialog_undo_message">このタスクを「未完了」に戻しますか？</string>
-    <!-- issue #5: 提出の取り消し確認 -->
-    <string name="dialog_undo_submit_title">提出を取り消す</string>
     <string name="dialog_delete_title">タスクの削除</string>
     <string name="dialog_delete_message">本当にこのタスクを削除しますか？\n一度削除すると元に戻せません。</string>
     <string name="error_past_date">過去の日付は登録できません。</string>
