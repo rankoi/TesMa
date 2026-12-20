@@ -295,23 +295,24 @@ private fun EmptyBlock() {
 @Composable
 fun TaskCard(display: TaskDisplay, vm: AppViewModel, processing: ProcessingState?) {
     val task = display.task
-    val completed = task.isCompleted
+    // 完了済み・提出済みカード: くたびれ表示（issue #5: 提出も「済み」状態として扱う）
+    val dimmed = task.isCompleted || task.isSubmitted
     val wide = LocalConfiguration.current.screenWidthDp >= 768
-    val textColor = if (completed) OnSurface.copy(alpha = 0.5f) else OnSurface
+    val textColor = if (dimmed) OnSurface.copy(alpha = 0.5f) else OnSurface
     // §6.3: ストライプ色 customColor || '#495f8b'
     val stripeColor = parseColor(task.customColor) ?: PrimaryDim
     val cardShape = RoundedCornerShape(12.dp)
     val cardBackground =
-        if (completed) SurfaceContainerLow.copy(alpha = 0.5f) else SurfaceContainerLowest
+        if (dimmed) SurfaceContainerLow.copy(alpha = 0.5f) else SurfaceContainerLowest
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .clip(cardShape)
             .background(cardBackground)
-            .then(if (!completed && display.glow) Modifier.alertGlow(cardShape) else Modifier)
-            // 完了済みカード: 全体 opacity 70%
-            .alpha(if (completed) 0.7f else 1f)
+            .then(if (!dimmed && display.glow) Modifier.alertGlow(cardShape) else Modifier)
+            // 完了済み・提出済みカード: 全体 opacity 70%
+            .alpha(if (dimmed) 0.7f else 1f)
     ) {
         if (wide) {
             Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
@@ -507,6 +508,17 @@ private fun DeadlineBadgeView(badge: DeadlineBadge) {
             BadgePill(label, SurfaceContainerHighest, OnSurfaceVariant, FontWeight.SemiBold, alpha = 1f)
         }
 
+        // issue #5: 提出済みバッジ
+        DeadlineBadge.Submitted -> {
+            BadgePill(
+                stringResource(R.string.badge_submitted),
+                SurfaceContainerHighest,
+                OnSurfaceVariant,
+                FontWeight.SemiBold,
+                alpha = 1f
+            )
+        }
+
         is DeadlineBadge.DaysAfter -> {
             val label = stringResource(R.string.badge_days_after, badge.days)
             if (badge.warning) {
@@ -625,10 +637,30 @@ private fun TaskCardActions(
             EditButton(task, vm, itemModifier)
         }
         val fullModifier = if (wide) Modifier else Modifier.fillMaxWidth()
-        if (task.isCompleted) {
-            UndoButton(task, processing, vm, fullModifier)
+        // issue #5: 「完了」と「提出」は独立フラグ（レビュー指摘）。課題は両トグルを、
+        // テストは完了トグルのみ表示する。
+        if (task.isQuiz) {
+            // テスト: 完了トグルのみ（提出は課題のみ。issue #5）
+            if (task.isCompleted) {
+                UndoButton(task, processing, vm, fullModifier)
+            } else {
+                CompleteButton(task, processing, vm, fullModifier)
+            }
+        } else if (wide) {
+            // 課題（ワイド）: 完了トグル＋提出トグルを横並び
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (task.isCompleted) UndoButton(task, processing, vm, Modifier)
+                else CompleteButton(task, processing, vm, Modifier)
+                if (task.isSubmitted) UndoSubmitButton(task, processing, vm, Modifier)
+                else SubmitButton(task, processing, vm, Modifier)
+            }
         } else {
-            CompleteButton(task, processing, vm, fullModifier)
+            // 課題（狭い画面）: 縦積みの全幅配置。半分の幅だと「処理中...」が見切れる
+            // ため（レビュー指摘）
+            if (task.isCompleted) UndoButton(task, processing, vm, fullModifier)
+            else CompleteButton(task, processing, vm, fullModifier)
+            if (task.isSubmitted) UndoSubmitButton(task, processing, vm, fullModifier)
+            else SubmitButton(task, processing, vm, fullModifier)
         }
     }
 }
@@ -825,6 +857,129 @@ private fun UndoButton(
                 )
                 Text(
                     stringResource(R.string.undo_complete),
+                    color = OnSurfaceVariant,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+    }
+}
+
+/** issue #5: 提出ボタン（課題）。タップで「提出済み」になり、以後リマインド通知の対象外になる。 */
+@Composable
+private fun SubmitButton(
+    task: Task,
+    processing: ProcessingState?,
+    vm: AppViewModel,
+    modifier: Modifier
+) {
+    val processingThis =
+        processing?.taskId == task.id && processing?.kind == ProcessingState.Kind.SUBMIT
+    val (interactionSource, scaleModifier) = rememberPressScale()
+    Box(
+        modifier = scaleModifier
+            .then(modifier)
+            .clip(CircleShape)
+            .background(SecondaryContainer)
+            .clickable(
+                enabled = !processingThis,
+                interactionSource = interactionSource, indication = null
+            ) { vm.submitAssignment(task.id) }
+            .padding(horizontal = 32.dp, vertical = 12.dp)
+            .alpha(if (processingThis) 0.5f else 1f),
+        contentAlignment = Alignment.Center
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            if (processingThis) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_sync),
+                    contentDescription = null,
+                    tint = OnSecondaryContainer,
+                    modifier = Modifier
+                        .size(18.dp)
+                        .spinReverse()
+                )
+                Text(
+                    stringResource(R.string.processing),
+                    color = OnSecondaryContainer,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            } else {
+                Icon(
+                    painter = painterResource(R.drawable.ic_task_alt),
+                    contentDescription = null,
+                    tint = OnSecondaryContainer,
+                    modifier = Modifier.size(18.dp)
+                )
+                Text(
+                    stringResource(R.string.submit_button),
+                    color = OnSecondaryContainer,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+    }
+}
+
+/** issue #5: 提出の取り消し（確認ダイアログ経由で「未完了」に戻す）。 */
+@Composable
+private fun UndoSubmitButton(
+    task: Task,
+    processing: ProcessingState?,
+    vm: AppViewModel,
+    modifier: Modifier
+) {
+    val processingThis =
+        processing?.taskId == task.id && processing?.kind == ProcessingState.Kind.UNSUBMIT
+    val (interactionSource, scaleModifier) = rememberPressScale()
+    Box(
+        modifier = scaleModifier
+            .then(modifier)
+            .clip(CircleShape)
+            .background(SurfaceContainerHigh)
+            .border(1.dp, OutlineVariant.copy(alpha = 0.3f), CircleShape)
+            .clickable(
+                enabled = !processingThis,
+                interactionSource = interactionSource, indication = null
+            ) { vm.undoSubmit(task.id) }
+            .padding(horizontal = 24.dp, vertical = 12.dp)
+            .alpha(if (processingThis) 0.5f else 1f),
+        contentAlignment = Alignment.Center
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            if (processingThis) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_sync),
+                    contentDescription = null,
+                    tint = OnSurfaceVariant,
+                    modifier = Modifier
+                        .size(18.dp)
+                        .spinReverse()
+                )
+                Text(
+                    stringResource(R.string.processing),
+                    color = OnSurfaceVariant,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            } else {
+                Icon(
+                    painter = painterResource(R.drawable.ic_undo),
+                    contentDescription = null,
+                    tint = OnSurfaceVariant,
+                    modifier = Modifier.size(18.dp)
+                )
+                Text(
+                    stringResource(R.string.undo_submit),
                     color = OnSurfaceVariant,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold
