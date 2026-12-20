@@ -568,9 +568,12 @@ private fun LinkButton(link: String) {
             .clickable(interactionSource = interactionSource, indication = null) {
                 // 外部ブラウザで開く（ユーザー操作時のみ。オフラインアプリでもリンク先は外部）
                 // スキーム検証（http/https のみ）を通過したリンクのみ起動する（issue #3）
-                if (FormValidation.isSafeLink(link)) {
+                // trim 済みの値で検証と Uri.parse の両方行う（レビュー指摘: 検証値と
+                // 実値の不一致で「表示されるのにタップで何も起きない」状態を防ぐ）
+                val normalized = link.trim()
+                if (FormValidation.isSafeLink(normalized)) {
                     try {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link)))
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(normalized)))
                     } catch (e: Exception) {
                         // ブラウザがない場合は無視
                     }
