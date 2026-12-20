@@ -49,44 +49,33 @@ class AlertRulesTest {
     private fun evening(t: Task) = AlertRules.itemFor(t, today, AlertRules.Slot.EVENING)
 
     @Test
-    fun morningNotifiesTodayItems() {
-        // issue #6 で新設: 当日の項目を朝に通知する
-        assertEquals("📌 【本日提出】", morning(task(deadline = today, alertDays = 3))!!.alertType)
-        assertEquals("📌 【本日実施】", morning(task(type = "テスト", deadline = today, alertDays = 3))!!.alertType)
-        // alertDays=0 でも「本日」は通知される（days==0 判定は alertDays に依存しない）
-        assertEquals("📌 【本日提出】", morning(task(deadline = today, alertDays = 0))!!.alertType)
-        // 夕方の担当（前日）とは二重通知にならない
+    fun todayIsNotNotifiedInAnySlot() {
+        // レビュー判断（issue #6）: 「本日提出」「本日実施」通知は削除。
+        // 本家 §7.1 忠実: 当日（diffDays <= 0）は通知しない。
+        assertNull(morning(task(deadline = today, alertDays = 3)))
+        assertNull(morning(task(type = "テスト", deadline = today, alertDays = 3)))
+        // alertDays=0 でも「本日」は通知されない
+        assertNull(morning(task(deadline = today, alertDays = 0)))
         assertNull(evening(task(deadline = today, alertDays = 3)))
     }
 
-    /** issue #5: 提出済み（submitted フラグ）タスクはどの判定にも抵触せず、通知しない。 */
+    /** issue #5: 提出済み（submitted フラグ）タスクはどのスロット・どの判定にも抵触せず、通知しない。 */
     @Test
     fun submittedTaskIsNotNotified() {
-        assertNull(
-            AlertRules.itemFor(task(deadline = today.plusDays(1), alertDays = 3, submitted = true), today)
-        )
-        assertNull(
-            AlertRules.itemFor(task(deadline = today.plusDays(3), alertDays = 3, submitted = true), today)
-        )
-        assertNull(
-            AlertRules.itemFor(
-                task(type = "テスト", deadline = today.plusDays(2), alertDays = 3, submitted = true), today
-            )
-        )
-        assertNull(
-            AlertRules.itemFor(task(deadline = today.plusDays(2), alertDays = 0, submitted = true), today)
-        )
+        assertNull(morning(task(deadline = today.plusDays(1), alertDays = 3, submitted = true)))
+        assertNull(morning(task(deadline = today.plusDays(3), alertDays = 3, submitted = true)))
+        assertNull(morning(task(type = "テスト", deadline = today.plusDays(2), alertDays = 3, submitted = true)))
+        assertNull(morning(task(deadline = today.plusDays(2), alertDays = 0, submitted = true)))
+        assertNull(evening(task(deadline = today.plusDays(1), alertDays = 3, submitted = true)))
+        assertNull(evening(task(deadline = today.plusDays(3), alertDays = 3, submitted = true)))
         // status「完了」と独立: 完了済みかつ提出済みでも通知しない
-        assertNull(
-            AlertRules.itemFor(
-                task(deadline = today.plusDays(1), alertDays = 3, status = "完了", submitted = true), today
-            )
-        )
+        assertNull(morning(task(deadline = today.plusDays(1), alertDays = 3, status = "完了", submitted = true)))
+        assertNull(evening(task(deadline = today.plusDays(1), alertDays = 3, status = "完了", submitted = true)))
     }
 
     @Test
     fun pastIsNotNotifiedInAnySlot() {
-        // 過去日は両スロットとも通知しない（当日は朝のみ）
+        // 過去日は両スロットとも通知しない（当日も両スロットとも通知しない）
         assertNull(morning(task(deadline = today.minusDays(1), alertDays = 3)))
         assertNull(morning(task(deadline = today.minusDays(5), alertDays = 3)))
         assertNull(evening(task(deadline = today.minusDays(1), alertDays = 3)))
