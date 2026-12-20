@@ -21,7 +21,8 @@ class TaskDisplayTest {
         type: String = "課題",
         deadline: LocalDate,
         alertDays: Int,
-        status: String = "未完了"
+        status: String = "未完了",
+        submitted: Boolean = false
     ) = Task(
         id = id,
         subject = "数学III",
@@ -31,6 +32,7 @@ class TaskDisplayTest {
         link = "",
         memo = "",
         status = status,
+        submitted = submitted,
         createdAt = 0L,
         content = "内容",
         customColor = "#007bff"
@@ -77,10 +79,12 @@ class TaskDisplayTest {
         assertEquals(DeadlineBadge.Expired(2), TaskDisplayLogic.badge(task(deadline = today.minusDays(2), alertDays = 3), -2))
         assertEquals(DeadlineBadge.Completed(false), TaskDisplayLogic.badge(task(deadline = today.plusDays(2), alertDays = 3, status = "完了"), 2))
         assertEquals(DeadlineBadge.Completed(true), TaskDisplayLogic.badge(task(type = "テスト", deadline = today.plusDays(2), alertDays = 3, status = "完了"), 2))
-        // issue #5: 提出済みは日付・種別に関わらず「提出済み」バッジ
-        assertEquals(DeadlineBadge.Submitted, TaskDisplayLogic.badge(task(deadline = today.plusDays(2), alertDays = 3, status = "提出済み"), 2))
-        assertEquals(DeadlineBadge.Submitted, TaskDisplayLogic.badge(task(type = "テスト", deadline = today, alertDays = 3, status = "提出済み"), 0))
-        assertEquals(DeadlineBadge.Submitted, TaskDisplayLogic.badge(task(deadline = today.minusDays(1), alertDays = 3, status = "提出済み"), -1))
+        // issue #5: 提出済み（submitted フラグ）は日付・種別・完了状態に関わらず「提出済み」バッジ
+        assertEquals(DeadlineBadge.Submitted, TaskDisplayLogic.badge(task(deadline = today.plusDays(2), alertDays = 3, submitted = true), 2))
+        assertEquals(DeadlineBadge.Submitted, TaskDisplayLogic.badge(task(type = "テスト", deadline = today, alertDays = 3, submitted = true), 0))
+        assertEquals(DeadlineBadge.Submitted, TaskDisplayLogic.badge(task(deadline = today.minusDays(1), alertDays = 3, submitted = true), -1))
+        // 完了済みかつ提出済みでも「提出済み」バッジ（独立フラグ）
+        assertEquals(DeadlineBadge.Submitted, TaskDisplayLogic.badge(task(deadline = today.plusDays(2), alertDays = 3, status = "完了", submitted = true), 2))
     }
 
     @Test
@@ -92,8 +96,8 @@ class TaskDisplayTest {
         // 完了済みはグローしない
         assertFalse(TaskDisplayLogic.shouldGlow(task(deadline = today.plusDays(2), alertDays = 3, status = "完了"), 2))
         // issue #5: 提出済みはグローしない
-        assertFalse(TaskDisplayLogic.shouldGlow(task(deadline = today.plusDays(2), alertDays = 3, status = "提出済み"), 2))
-        assertFalse(TaskDisplayLogic.shouldGlow(task(deadline = today, alertDays = 3, status = "提出済み"), 0))
+        assertFalse(TaskDisplayLogic.shouldGlow(task(deadline = today.plusDays(2), alertDays = 3, submitted = true), 2))
+        assertFalse(TaskDisplayLogic.shouldGlow(task(deadline = today, alertDays = 3, submitted = true), 0))
         // alertDays=0 → 有効値 3（§9.1）
         assertTrue(TaskDisplayLogic.shouldGlow(task(deadline = today.plusDays(3), alertDays = 0), 3))
     }
