@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -38,6 +39,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
@@ -535,9 +538,17 @@ private fun SubjectField(
     }
 }
 
-/** 何日前に警告する？（数値入力・数字のみ・既定 3）。 */
+/**
+ * 何日前に警告する？（数値入力・数字のみ・既定 3）。
+ *
+ * issue #7（レビュー指摘）: 64dp の入力枠全体（アイコン・余白を含む）をタップ可能にする。
+ * 以前はテキストが描画される 1 行帯しかタップできず、枠上下やアイコンをタップすると
+ * キーボードが開かなかった。FocusRequester で枠全体のクリックをフィールドのフォーカスに
+ * 紐付ける。
+ */
 @Composable
 private fun AlertDaysField(value: String, onValueChange: (String) -> Unit) {
+    val focusRequester = remember { FocusRequester() }
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -553,7 +564,8 @@ private fun AlertDaysField(value: String, onValueChange: (String) -> Unit) {
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .height(64.dp),
+                    .height(64.dp)
+                    .clickable { focusRequester.requestFocus() },
                 contentAlignment = Alignment.CenterStart
             ) {
                 Row(
@@ -580,7 +592,9 @@ private fun AlertDaysField(value: String, onValueChange: (String) -> Unit) {
                             fontWeight = FontWeight.Bold
                         ),
                         cursorBrush = SolidColor(Primary),
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier
+                            .weight(1f)
+                            .focusRequester(focusRequester)
                     )
                 }
             }
@@ -595,7 +609,15 @@ private fun AlertDaysField(value: String, onValueChange: (String) -> Unit) {
     }
 }
 
-/** 1行テキスト入力（アイコン付き）。リンク・メモ用。 */
+/**
+ * 1行テキスト入力（アイコン付き）。リンク・メモ用。
+ *
+ * issue #7（レビュー指摘で修正）: 表示枠全体（アイコン・左右余白を含む）をタップ可能にする。
+ * BasicTextField だけを高さ方向に広げるだけではアイコンと余白がタップ領域から外れるため、
+ * FocusRequester で枠全体のクリックをフィールドのフォーカスに紐付けた。
+ * （以前はテキスト/placeholder が描画される 1 行帯しかタップできず、枠の上下やアイコンを
+ * タップするとキーボードが開かなかった。）
+ */
 @Composable
 private fun TesMaTextField(
     value: String,
@@ -606,12 +628,14 @@ private fun TesMaTextField(
     height: Dp = 56.dp,
     keyboardType: KeyboardType = KeyboardType.Text
 ) {
+    val focusRequester = remember { FocusRequester() }
     Row(
         modifier = modifier
             .fillMaxWidth()
             .height(height)
             .clip(RoundedCornerShape(8.dp))
             .background(SurfaceContainerLow)
+            .clickable { focusRequester.requestFocus() }
             .padding(start = 16.dp, end = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp)
@@ -622,28 +646,37 @@ private fun TesMaTextField(
             tint = OnSecondaryFixedVariant,
             modifier = Modifier.size(24.dp)
         )
-        Box(modifier = Modifier.weight(1f)) {
-            if (value.isEmpty()) {
-                Text(
-                    placeholder,
-                    color = OutlineVariant,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Medium
-                )
+        BasicTextField(
+            value = value,
+            onValueChange = onValueChange,
+            keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+            singleLine = true,
+            textStyle = TextStyle(
+                color = OnSurface,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Medium
+            ),
+            cursorBrush = SolidColor(Primary),
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .focusRequester(focusRequester),
+            decorationBox = { innerTextField ->
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.CenterStart
+                ) {
+                    if (value.isEmpty()) {
+                        Text(
+                            placeholder,
+                            color = OutlineVariant,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                    innerTextField()
+                }
             }
-            BasicTextField(
-                value = value,
-                onValueChange = onValueChange,
-                keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-                singleLine = true,
-                textStyle = TextStyle(
-                    color = OnSurface,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Medium
-                ),
-                cursorBrush = SolidColor(Primary),
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
+        )
     }
 }

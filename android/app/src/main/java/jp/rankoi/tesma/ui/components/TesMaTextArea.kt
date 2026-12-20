@@ -25,6 +25,11 @@ import jp.rankoi.tesma.ui.theme.SurfaceContainerHigh
  * テキストエリア（本家の textarea 相当）。
  * 背景 surface-container-high・角丸 12dp・パディング 24dp（p-6）。
  * placeholder は outline-variant 色。改行をそのまま保持する。
+ *
+ * issue #7: 表示枠全体がタップ対象になるよう、高さ・背景を BasicTextField 自体に
+ * 持たせる（以前は外側 Box が minLines 分広がっても入力ノードは 1 行分しかなく、
+ * placeholder 以外の枠をタップしてもキーボードが開なかった）。
+ * パディングは decorationBox 内に置き、枠の余白も入力領域に含める。
  */
 @Composable
 fun TesMaTextArea(
@@ -34,38 +39,34 @@ fun TesMaTextArea(
     modifier: Modifier = Modifier,
     minLines: Int = 4
 ) {
-    Box(
+    val minHeight = (minLines * 28 + 48).dp
+    BasicTextField(
+        value = value,
+        onValueChange = onValueChange,
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = (minLines * 28 + 48).dp)
+            .heightIn(min = minHeight)
             .clip(RoundedCornerShape(12.dp))
-            .background(SurfaceContainerHigh)
-            .padding(24.dp)
-    ) {
-        BasicTextField(
-            value = value,
-            onValueChange = onValueChange,
-            modifier = Modifier.fillMaxWidth(),
-            textStyle = TextStyle(
-                color = OnSurface,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Medium,
-                lineHeight = 24.sp
-            ),
-            cursorBrush = SolidColor(Primary),
-            decorationBox = { innerTextField ->
-                Box {
-                    if (value.isEmpty() && placeholder.isNotEmpty()) {
-                        Text(
-                            placeholder,
-                            color = OutlineVariant,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
-                    innerTextField()
+            .background(SurfaceContainerHigh),
+        textStyle = TextStyle(
+            color = OnSurface,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Medium,
+            lineHeight = 24.sp
+        ),
+        cursorBrush = SolidColor(Primary),
+        decorationBox = { innerTextField ->
+            Box(modifier = Modifier.padding(24.dp)) {
+                if (value.isEmpty() && placeholder.isNotEmpty()) {
+                    Text(
+                        placeholder,
+                        color = OutlineVariant,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Medium
+                    )
                 }
+                innerTextField()
             }
-        )
-    }
+        }
+    )
 }
