@@ -18,12 +18,14 @@ data class Task(
     val link: String,
     val memo: String,
     val status: String,      // "未完了" / "完了"
+    val submitted: Boolean = false, // issue #5: 提出フラグ（status と独立なフラグ。レビュー指摘で分割）
     val createdAt: Long,     // 登録日時（epoch millis）
     val content: String,
     val customColor: String  // 教科色（JOIN 付与。見つからなければ #007bff）
 ) {
     val isQuiz: Boolean get() = type == TYPE_QUIZ
     val isCompleted: Boolean get() = status == STATUS_COMPLETED
+    val isSubmitted: Boolean get() = submitted
 
     companion object {
         const val STATUS_PENDING = "未完了"

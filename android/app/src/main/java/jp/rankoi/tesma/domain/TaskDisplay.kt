@@ -9,6 +9,9 @@ sealed interface DeadlineBadge {
     /** 完了済み（課題: 「完了済み」 / テスト: 「対策完了済み」）。 */
     data class Completed(val isQuiz: Boolean) : DeadlineBadge
 
+    /** 提出済み（issue #5: 「提出済み」。リマインド対象外）。 */
+    data object Submitted : DeadlineBadge
+
     /** diffDays > 0 の未完了。「あと N 日」。warning=alertDays 以内。 */
     data class DaysAfter(val days: Int, val warning: Boolean) : DeadlineBadge
 
@@ -48,12 +51,13 @@ object TaskDisplayLogic {
         else -> diff > -3
     }
 
-    /** §6.4 グロー強調: 未完了 かつ diffDays <= alertDays（有効値）。 */
+    /** §6.4 グロー強調: 未完了 かつ diffDays <= alertDays（有効値）。提出済みはグローしない（issue #5）。 */
     fun shouldGlow(task: Task, diff: Long): Boolean =
-        !task.isCompleted && diff <= effectiveAlertDays(task.alertDays)
+        !task.isCompleted && !task.isSubmitted && diff <= effectiveAlertDays(task.alertDays)
 
-    /** §6.4 期限バッジ。 */
+    /** §6.4 期限バッジ。提出済みは日付に関わらず「提出済み」（issue #5）。 */
     fun badge(task: Task, diff: Long): DeadlineBadge {
+        if (task.isSubmitted) return DeadlineBadge.Submitted
         if (task.isCompleted) return DeadlineBadge.Completed(task.isQuiz)
         return when {
             diff > 0 -> DeadlineBadge.DaysAfter(diff.toInt(), diff <= effectiveAlertDays(task.alertDays))

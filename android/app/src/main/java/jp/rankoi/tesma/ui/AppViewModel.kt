@@ -77,7 +77,7 @@ data class AddFormState(
 
 /** カード処理中状態（§6.3: ボタン無効化 + 「処理中...」+ sync 逆回転）。 */
 data class ProcessingState(val taskId: String, val kind: Kind) {
-    enum class Kind { DELETE, COMPLETE, UNDO }
+    enum class Kind { DELETE, COMPLETE, UNDO, SUBMIT, UNSUBMIT }
 }
 
 data class UiState(
@@ -344,6 +344,37 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     stopProcessing()
                 }
             }
+        }
+    }
+
+    /**
+     * issue #5: 課題を提出済みにする（submitted フラグ。status と独立 — レビュー指摘で
+     * 「完了」とは別フラグにした）。提出済みタスクはリマインド通知の対象外
+     * （AlertRules.itemFor が null を返す）。
+     * ユーザー判断: 確認ダイアログなしの 1タップ（取り消しは「提出を取り消す」から可能）。
+     */
+    fun submitAssignment(id: String) {
+        startProcessing(id, ProcessingState.Kind.SUBMIT)
+        viewModelScope.launch {
+            try {
+                taskRepository.updateSubmitted(id, true)
+            } catch (e: Exception) {
+                showError(e)
+            }
+            stopProcessing()
+        }
+    }
+
+    /** issue #5: 提出の取り消し（1タップ。提出と同様にダイアログなし — ユーザー判断）。 */
+    fun undoSubmit(id: String) {
+        startProcessing(id, ProcessingState.Kind.UNSUBMIT)
+        viewModelScope.launch {
+            try {
+                taskRepository.updateSubmitted(id, false)
+            } catch (e: Exception) {
+                showError(e)
+            }
+            stopProcessing()
         }
     }
 

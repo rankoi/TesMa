@@ -38,6 +38,9 @@ class TaskRepository(private val taskDao: TaskDao, private val subjectDao: Subje
     /** 元 completeTask() / undoCompleteTask(): H列（status）を ID 一致で更新。 */
     suspend fun updateStatus(id: String, status: String) = taskDao.updateStatus(id, status)
 
+    /** issue #5: 提出フラグを更新（status と独立 — レビュー指摘）。 */
+    suspend fun updateSubmitted(id: String, submitted: Boolean) = taskDao.updateSubmitted(id, submitted)
+
     /** 元 editTaskDetails(): D列（期限）と J列（内容）のみ更新。 */
     suspend fun updateDeadlineAndContent(id: String, deadline: LocalDate, content: String) =
         taskDao.updateDeadlineAndContent(id, DateFormats.iso(deadline), content)
@@ -59,6 +62,7 @@ private fun TaskEntity.toDomain(customColor: String): Task = Task(
     link = link,
     memo = memo,
     status = status,
+    submitted = submitted,
     createdAt = createdAt,
     content = content,
     customColor = customColor
@@ -73,6 +77,7 @@ private fun Task.toEntity(): TaskEntity = TaskEntity(
     link = link,
     memo = memo,
     status = status,
+    submitted = submitted,
     createdAt = createdAt,
     content = content
 )
