@@ -73,5 +73,13 @@ class DateAndValidationTest {
         assertFalse(FormValidation.isSafeLink("mailto:someone@example.com"))
         // 不可: スキームだけ・本体なし
         assertFalse(FormValidation.isSafeLink("https:"))
+        assertFalse(FormValidation.isSafeLink("http:"))
+        // 不可: スキームと // だけ・ホストなし（レビュー指摘: 不完全 URL）
+        assertFalse(FormValidation.isSafeLink("https://"))
+        assertFalse(FormValidation.isSafeLink("http://"))
+        assertFalse(FormValidation.isSafeLink("https:///path"))
+        // 許可: ホストのみ（パスなし）は妥当な URL として許可
+        assertTrue(FormValidation.isSafeLink("https://a"))
+        assertTrue(FormValidation.isSafeLink("https://example.com/path?query=1#frag"))
     }
 }

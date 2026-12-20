@@ -23,6 +23,7 @@ object FormValidation {
      * リンクを外部ブラウザで開いてよいかのスキーム検証（issue #3）。
      * http/https のみ許可する。file://・content://・intent://・javascript:・
      * スキームなし（例: "example.com"）などはすべて不可。
+     * "https://" のようにホストがない文字列も不可（レビュー指摘: 不完全 URL の排除）。
      */
     fun isSafeLink(url: String): Boolean {
         val trimmed = url.trim()
@@ -32,6 +33,15 @@ object FormValidation {
         val scheme = trimmed.substring(0, schemeEnd).lowercase()
         if (scheme != "http" && scheme != "https") return false
         // "https:" のように本体が空の文字列も不可
-        return trimmed.length > schemeEnd + 1
+        if (trimmed.length <= schemeEnd + 1) return false
+        // "scheme://host/..." 形式であり、host が空でないこと
+        // （"https://"・"http://"・"https:///path" は不可）
+        val afterScheme = trimmed.substring(schemeEnd + 1)
+        if (!afterScheme.startsWith("//")) return false
+        val host = afterScheme.substring(2)
+            .substringBefore('/')
+            .substringBefore('?')
+            .substringBefore('#')
+        return host.isNotEmpty()
     }
 }
