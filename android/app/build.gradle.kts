@@ -18,12 +18,23 @@ android {
         versionName = "1.0.0"
     }
 
-    // デバッグ署名: キーストアをプロジェクト内に保持（サンドボックス制約で ~/.android への
-    // 書き込み不可のため。AGP 組込みの debug 設定を同じ値で上書き）
+    // 署名キー（AGENTS.md §8 アップデート時のデータ保全: 既存公開版と同一の署名キーを使う）
+    // - debug: ローカルに debug.keystore を保持している場合のみプロジェクト内キーを使用。
+    //   無ければ AGP 既定の ~/.android/debug.keystore を使用（貢献者は自動生成される）。
+    // - release: 公開済み APK と同じプロジェクト内キーで署名する。別キーにすると
+    //   上書きインストール（adb install -r）できず既存データが失われるため、同一キーを
+    //   使用する。キーが無い環境では署名設定を行わず未署名（unsigned）でビルドする。
     signingConfigs {
         getByName("debug") {
-            // ローカルに debug.keystore を保持している場合のみプロジェクト内キーを使用。
-            // 無ければ AGP 既定の ~/.android/debug.keystore を使用（貢献者は自動生成される）。
+            val localKeystore = file("debug.keystore")
+            if (localKeystore.exists()) {
+                storeFile = localKeystore
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
+        }
+        create("release") {
             val localKeystore = file("debug.keystore")
             if (localKeystore.exists()) {
                 storeFile = localKeystore
@@ -40,8 +51,15 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
         release {
+            // issue #2: 公開済み v1.0.0 がデバッグビルド（debuggable=true）だったため、
+            // 配布用の release ビルドは明示的にデバッグ不可とする。
+            isDebuggable = false
             // 最小構成のため minify は無効（§8）
             isMinifyEnabled = false
+            // 同一署名キーがローカルにある場合のみ署名（無ければ unsigned のまま）
+            if (signingConfigs.getByName("release").storeFile != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
