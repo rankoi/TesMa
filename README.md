@@ -38,8 +38,20 @@ cd android
 ./gradlew :app:assembleDebug        # Windows は .\gradlew.bat
 ```
 
-ビルド成果物（APK）は `android/app/build/outputs/apk/debug/app-debug.apk`
-に生成されます。
+開発用のデバッグビルド（APK）は `android/app/build/outputs/apk/debug/app-debug.apk`
+に生成されます。**配布用には使わず**、リリースビルドを使用してください。
+
+リリースビルド（配布用・デバッグ不可）:
+
+```bash
+cd android
+./gradlew :app:assembleRelease
+```
+
+配布用 APK は `android/app/build/outputs/apk/release/app-release.apk` に生成されます。
+リリースビルドは既存の公開版と同一の署名キー（`android/app/debug.keystore`。リポジトリには
+含めません）で署名されます。キーが無い環境では未署名の
+`android/app/build/outputs/apk/release/app-release-unsigned.apk` が生成されます。
 
 テストの実行:
 
