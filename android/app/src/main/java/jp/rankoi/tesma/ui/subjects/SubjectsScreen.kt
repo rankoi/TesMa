@@ -28,11 +28,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
@@ -492,10 +489,10 @@ fun SubjectEditorDialogHost(editor: SubjectEditorState?, vm: AppViewModel) {
 /**
  * 1行テキスト入力（Add 画面の入力欄様式: surface-container-high・角丸 12dp）。
  *
- * issue #7（レビュー指摘）: 枠全体（アイコン・余白を含む）をタップ可能にする。
- * 以前は外側の Box の余白とアイコンがタップ領域でなく、それらが描画される行帯しか
- * キーボードを開かなかった。FocusRequester で枠全体のクリックをフィールドのフォーカスに
- * 紐付ける。
+ * issue #7: 表示枠全体（アイコン・余白を含む）をタップ可能にするため、
+ * 背景を BasicTextField 自体に持たせ、アイコンと余白は decorationBox 内に置く。
+ * BasicTextField のタップ判定は decorationBox を含む外側ノードに付くため、枠内どこを
+ * タップしてもフォーカスされキーボードが開く。
  */
 @Composable
 private fun SubjectTextField(
@@ -504,53 +501,50 @@ private fun SubjectTextField(
     placeholder: String,
     iconRes: Int?
 ) {
-    val focusRequester = remember { FocusRequester() }
-    Box(
+    BasicTextField(
+        value = value,
+        onValueChange = onValueChange,
+        singleLine = true,
+        textStyle = TextStyle(
+            color = OnSurface,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Medium
+        ),
+        cursorBrush = SolidColor(Primary),
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(SurfaceContainerHigh)
-            .clickable { focusRequester.requestFocus() }
-            .padding(horizontal = 16.dp, vertical = 14.dp)
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            if (iconRes != null) {
-                Icon(
-                    painter = painterResource(iconRes),
-                    contentDescription = null,
-                    tint = Primary,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-            Box(modifier = Modifier.weight(1f)) {
-                if (value.isEmpty()) {
-                    Text(
-                        placeholder,
-                        color = OutlineVariant,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Medium
+            .background(SurfaceContainerHigh),
+        decorationBox = { innerTextField ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                if (iconRes != null) {
+                    Icon(
+                        painter = painterResource(iconRes),
+                        contentDescription = null,
+                        tint = Primary,
+                        modifier = Modifier.size(20.dp)
                     )
                 }
-                BasicTextField(
-                    value = value,
-                    onValueChange = onValueChange,
-                    singleLine = true,
-                    textStyle = TextStyle(
-                        color = OnSurface,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Medium
-                    ),
-                    cursorBrush = SolidColor(Primary),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .focusRequester(focusRequester)
-                )
+                Box(modifier = Modifier.weight(1f)) {
+                    if (value.isEmpty()) {
+                        Text(
+                            placeholder,
+                            color = OutlineVariant,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                    innerTextField()
+                }
             }
         }
-    }
+    )
 }
 
 private fun parseColor(value: String): Color? = runCatching {
